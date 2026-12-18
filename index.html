@@ -121,7 +121,11 @@
     <!-- TAB 2: FUEL LOG -->
     <section id="tab-fuel" class="hidden space-y-4">
       <div class="glass-card rounded-2xl p-4 space-y-3">
-        <h2 class="font-bold text-base text-white flex items-center gap-2">⛽ บันทึกการเติมน้ำมัน</h2>
+        <div class="flex items-center justify-between">
+          <h2 id="fuel-form-title" class="font-bold text-base text-white flex items-center gap-2">⛽ บันทึกการเติมน้ำมัน</h2>
+          <button id="fuel-cancel-edit-btn" onclick="cancelEditFuel()" class="hidden text-xs text-rose-400 hover:underline font-semibold">ยกเลิกการแก้ไข</button>
+        </div>
+        <input type="hidden" id="fuel-edit-id" value="">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">วันที่เติม</label>
@@ -178,7 +182,7 @@
           <input type="text" id="fuel-note" placeholder="เช่น วิ่งทางไกลต่างจังหวัด, เติมลมยาง 33 PSI" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
         </div>
 
-        <button onclick="addFuelLog()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/30">
+        <button id="fuel-submit-btn" onclick="addFuelLog()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/30">
           ✓ บันทึกข้อมูลการเติมน้ำมัน
         </button>
       </div>
@@ -209,7 +213,11 @@
     <!-- TAB 3: MAINTENANCE LOG -->
     <section id="tab-maintenance" class="hidden space-y-4">
       <div class="glass-card rounded-2xl p-4 space-y-3">
-        <h2 class="font-bold text-base text-white flex items-center gap-2">🔧 บันทึกการเช็คระยะ / เปลี่ยนอะไหล่</h2>
+        <div class="flex items-center justify-between">
+          <h2 id="maint-form-title" class="font-bold text-base text-white flex items-center gap-2">🔧 บันทึกการเช็คระยะ / เปลี่ยนอะไหล่</h2>
+          <button id="maint-cancel-edit-btn" onclick="cancelEditMaintLog()" class="hidden text-xs text-rose-400 hover:underline font-semibold">ยกเลิกการแก้ไข</button>
+        </div>
+        <input type="hidden" id="maint-edit-log-id" value="">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">วันที่เข้ารับบริการ</label>
@@ -256,7 +264,7 @@
           <input type="text" id="maint-note" placeholder="รายละเอียดเพิ่มเติม..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
         </div>
 
-        <button onclick="saveMaintenanceLog()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-900/30">
+        <button id="maint-submit-btn" onclick="saveMaintenanceLog()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-900/30">
           💾 บันทึกและอัปเดตตารางเช็คระยะ
         </button>
       </div>
@@ -287,6 +295,39 @@
       </button>
     </div>
   </nav>
+
+  <!-- Edit Dashboard Item Modal -->
+  <div id="edit-item-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-white text-base">✏️ แก้ไขรายการบำรุงรักษา</h3>
+        <button onclick="document.getElementById('edit-item-modal').classList.add('hidden')" class="text-slate-400 text-xl">&times;</button>
+      </div>
+      <input type="hidden" id="edit-dash-item-id">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">ชื่อรายการ</label>
+        <input type="text" id="edit-dash-item-name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">เลขไมล์ล่าสุดที่เปลี่ยน (กม.)</label>
+        <input type="number" id="edit-dash-item-lastodo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">รอบเปลี่ยน (กม.)</label>
+          <input type="number" id="edit-dash-item-interval" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+        </div>
+        <div>
+          <label class="block text-xs text-amber-300 mb-1">เตือนล่วงหน้า (กม.)</label>
+          <input type="number" id="edit-dash-item-warn" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-sm text-white">
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="saveDashItemEdit()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">บันทึก</button>
+        <button onclick="document.getElementById('edit-item-modal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Settings Modal -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -378,7 +419,7 @@
           <span>เลขไมล์จำลอง:</span>
           <span id="sim-val-label" class="text-indigo-300 font-bold">212,376 กม.</span>
         </div>
-        <input type="range" id="sim-slider" min="212000" max="270000" step="100" oninput="document.getElementById('sim-val-label').textContent = Number(this.value).toLocaleString() + ' กม.'" class="w-full accent-indigo-500">
+        <input type="range" id="sim-slider" min="212000" max="500000" step="500" oninput="document.getElementById('sim-val-label').textContent = Number(this.value).toLocaleString() + ' กม.'" class="w-full accent-indigo-500">
       </div>
       <button onclick="runSimulation()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">ทดสอบตรวจสอบการแจ้งเตือน</button>
     </div>
@@ -430,6 +471,13 @@
         }
       } catch (e) {}
       if (!state.items || !state.items.length) state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+
+      // Ensure coolant interval is updated to 250,000 km if still at old 100,000 km default
+      const coolantItem = state.items.find(i => i.id === 'coolant');
+      if (coolantItem && Number(coolantItem.interval) === 100000) {
+        coolantItem.interval = 250000;
+        saveState();
+      }
     }
 
     function saveState() {
@@ -522,8 +570,12 @@
     function renderAll() {
       document.getElementById('dash-odometer').textContent = Number(state.currentOdo).toLocaleString();
       document.getElementById('dash-rate-info').textContent = `เฉลี่ยวิ่ง ~${Number(state.settings.monthlyKm).toLocaleString()} กม./เดือน`;
-      document.getElementById('fuel-odo').value = state.currentOdo;
-      document.getElementById('maint-odo').value = state.currentOdo;
+      if (!document.getElementById('fuel-edit-id').value) {
+        document.getElementById('fuel-odo').value = state.currentOdo;
+      }
+      if (!document.getElementById('maint-edit-log-id').value) {
+        document.getElementById('maint-odo').value = state.currentOdo;
+      }
 
       // Render Maintenance Cards
       const container = document.getElementById('maintenance-cards');
@@ -557,9 +609,13 @@
           <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
             <div class="${barColor} h-full rounded-full transition-all" style="width:${st.pct}%"></div>
           </div>
-          <div class="flex items-center justify-between text-[11px]">
+          <div class="flex items-center justify-between text-[11px] flex-wrap gap-2">
             <span class="text-slate-400">ครบกำหนด: <strong class="text-slate-200">${st.nextDue.toLocaleString()} กม.</strong></span>
-            <button onclick="quickResetItem('${item.id}')" class="text-sky-400 hover:underline font-medium">✓ ทำรายการนี้แล้ว</button>
+            <div class="flex items-center gap-3">
+              <button onclick="openEditDashItemModal('${item.id}')" class="text-amber-400 hover:underline font-medium">แก้ไข</button>
+              <button onclick="deleteDashItem('${item.id}')" class="text-rose-400 hover:underline font-medium">ลบ</button>
+              <button onclick="quickResetItem('${item.id}')" class="text-sky-400 hover:underline font-medium">✓ ทำรายการแล้ว</button>
+            </div>
           </div>
         `;
         container.appendChild(card);
@@ -582,6 +638,45 @@
       renderMaintSelect();
       renderFuelHistory();
       renderMaintHistory();
+    }
+
+    // Dashboard item edit / delete
+    function openEditDashItemModal(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('edit-dash-item-id').value = item.id;
+      document.getElementById('edit-dash-item-name').value = item.name;
+      document.getElementById('edit-dash-item-lastodo').value = item.lastOdo;
+      document.getElementById('edit-dash-item-interval').value = item.interval;
+      document.getElementById('edit-dash-item-warn').value = getItemWarnBuffer(item);
+      document.getElementById('edit-item-modal').classList.remove('hidden');
+    }
+
+    function saveDashItemEdit() {
+      const id = document.getElementById('edit-dash-item-id').value;
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const newName = document.getElementById('edit-dash-item-name').value.trim();
+      if (!newName) {
+        alert('กรุณากรอกชื่อรายการ');
+        return;
+      }
+      item.name = newName;
+      item.lastOdo = Number(document.getElementById('edit-dash-item-lastodo').value) || 0;
+      item.interval = Number(document.getElementById('edit-dash-item-interval').value) || 10000;
+      item.warnBefore = Number(document.getElementById('edit-dash-item-warn').value) || 1000;
+      saveState();
+      renderAll();
+      document.getElementById('edit-item-modal').classList.add('hidden');
+    }
+
+    function deleteDashItem(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      if (!confirm(`ต้องการลบรายการ "${item.name}" ออกจากหน้าภาพรวมใช่ไหม?`)) return;
+      state.items = state.items.filter(i => i.id !== id);
+      saveState();
+      renderAll();
     }
 
     function renderMaintSelect() {
@@ -628,6 +723,7 @@
     }
 
     function saveMaintenanceLog() {
+      const editLogId = document.getElementById('maint-edit-log-id').value;
       const date = document.getElementById('maint-date').value || new Date().toISOString().split('T')[0];
       const odo = Number(document.getElementById('maint-odo').value) || state.currentOdo;
       const selVal = document.getElementById('maint-item-select').value;
@@ -646,25 +742,93 @@
           document.getElementById('maint-custom-name').focus();
           return;
         }
-        const newId = 'custom_' + Date.now();
-        state.items.push({ id: newId, name: customName, lastOdo: odo, interval, warnBefore, isCustom: true });
+        if (!editLogId) {
+          const newId = 'custom_' + Date.now();
+          state.items.push({ id: newId, name: customName, lastOdo: odo, interval, warnBefore, isCustom: true });
+        }
         itemName = customName;
         document.getElementById('maint-custom-name').value = '';
       } else {
         const item = state.items.find(i => i.id === selVal);
         if (item) {
-          item.lastOdo = odo;
+          if (!editLogId || odo >= item.lastOdo) {
+            item.lastOdo = odo;
+          }
           item.interval = interval;
           item.warnBefore = warnBefore;
           itemName = item.name;
         }
       }
 
-      if (odo > state.currentOdo) state.currentOdo = odo;
-      state.maintLogs.unshift({ id: Date.now(), date, odo, itemName, interval, warnBefore, cost, shop, note });
+      if (editLogId) {
+        const log = state.maintLogs.find(l => String(l.id) === String(editLogId));
+        if (log) {
+          log.date = date;
+          log.odo = odo;
+          log.itemName = itemName;
+          log.interval = interval;
+          log.warnBefore = warnBefore;
+          log.cost = cost;
+          log.shop = shop;
+          log.note = note;
+        }
+        cancelEditMaintLog();
+      } else {
+        if (odo > state.currentOdo) state.currentOdo = odo;
+        state.maintLogs.unshift({ id: Date.now(), date, odo, itemName, interval, warnBefore, cost, shop, note });
+      }
+
       saveState();
       renderAll();
-      alert(`บันทึก "${itemName}" ที่เลขไมล์ ${odo.toLocaleString()} กม. เรียบร้อยแล้ว`);
+      alert(editLogId ? `แก้ไขประวัติ "${itemName}" เรียบร้อยแล้ว` : `บันทึก "${itemName}" ที่เลขไมล์ ${odo.toLocaleString()} กม. เรียบร้อยแล้ว`);
+    }
+
+    function editMaintLog(id) {
+      const log = state.maintLogs.find(l => String(l.id) === String(id));
+      if (!log) return;
+      document.getElementById('maint-edit-log-id').value = log.id;
+      document.getElementById('maint-form-title').textContent = '✏️ แก้ไขประวัติการเช็คระยะ';
+      document.getElementById('maint-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('maint-submit-btn').textContent = '✓ บันทึกการแก้ไข';
+      document.getElementById('maint-date').value = log.date;
+      document.getElementById('maint-odo').value = log.odo;
+
+      const matchedItem = state.items.find(i => i.name === log.itemName);
+      if (matchedItem) {
+        document.getElementById('maint-item-select').value = matchedItem.id;
+        onMaintSelectChange();
+      } else {
+        document.getElementById('maint-item-select').value = '__new__';
+        onMaintSelectChange();
+        document.getElementById('maint-custom-name').value = log.itemName;
+      }
+
+      document.getElementById('maint-interval').value = log.interval;
+      document.getElementById('maint-warn-before').value = log.warnBefore !== undefined ? log.warnBefore : state.settings.globalWarnBefore;
+      document.getElementById('maint-cost').value = log.cost || 0;
+      document.getElementById('maint-shop').value = log.shop || '';
+      document.getElementById('maint-note').value = log.note || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditMaintLog() {
+      document.getElementById('maint-edit-log-id').value = '';
+      document.getElementById('maint-form-title').textContent = '🔧 บันทึกการเช็คระยะ / เปลี่ยนอะไหล่';
+      document.getElementById('maint-cancel-edit-btn').classList.add('hidden');
+      document.getElementById('maint-submit-btn').textContent = '💾 บันทึกและอัปเดตตารางเช็คระยะ';
+      document.getElementById('maint-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('maint-odo').value = state.currentOdo;
+      document.getElementById('maint-cost').value = 0;
+      document.getElementById('maint-shop').value = '';
+      document.getElementById('maint-note').value = '';
+      document.getElementById('maint-custom-name').value = '';
+    }
+
+    function deleteMaintLog(id) {
+      if (!confirm('ต้องการลบประวัติการบำรุงรักษารายการนี้ใช่ไหม?')) return;
+      state.maintLogs = state.maintLogs.filter(l => String(l.id) !== String(id));
+      saveState();
+      renderAll();
     }
 
     function quickResetItem(id) {
@@ -698,12 +862,16 @@
       }
       el.innerHTML = state.maintLogs.map(log => `
         <div class="bg-slate-900/60 border border-slate-700/50 rounded-xl p-3">
-          <div class="flex justify-between items-start">
+          <div class="flex justify-between items-start gap-2">
             <p class="font-bold text-white text-sm">${log.itemName}</p>
-            <span class="text-xs text-sky-400 font-semibold">${Number(log.odo).toLocaleString()} กม.</span>
+            <span class="text-xs text-sky-400 font-semibold shrink-0">${Number(log.odo).toLocaleString()} กม.</span>
           </div>
           <p class="text-[11px] text-slate-400 mt-0.5">${log.date} • รอบ ${Number(log.interval).toLocaleString()} กม. ${log.cost ? '• ' + Number(log.cost).toLocaleString() + ' บ.' : ''} ${log.shop ? '• ' + log.shop : ''}</p>
           ${log.note ? `<p class="text-[11px] text-slate-300 mt-1">${log.note}</p>` : ''}
+          <div class="flex justify-end gap-3 mt-2 pt-2 border-t border-slate-800 text-[11px]">
+            <button onclick="editMaintLog('${log.id}')" class="text-amber-400 hover:underline font-medium">แก้ไข</button>
+            <button onclick="deleteMaintLog('${log.id}')" class="text-rose-400 hover:underline font-medium">ลบ</button>
+          </div>
         </div>
       `).join('');
     }
@@ -736,6 +904,7 @@
     }
 
     function addFuelLog() {
+      const editId = document.getElementById('fuel-edit-id').value;
       const date = document.getElementById('fuel-date').value || new Date().toISOString().split('T')[0];
       const odo = Number(document.getElementById('fuel-odo').value);
       const liters = Number(document.getElementById('fuel-liters').value);
@@ -749,7 +918,22 @@
         return;
       }
 
-      state.fuelLogs.unshift({ id: Date.now(), date, odo, liters, cost, full, location, note });
+      if (editId) {
+        const log = state.fuelLogs.find(l => String(l.id) === String(editId));
+        if (log) {
+          log.date = date;
+          log.odo = odo;
+          log.liters = liters;
+          log.cost = cost;
+          log.full = full;
+          log.location = location;
+          log.note = note;
+        }
+        cancelEditFuel();
+      } else {
+        state.fuelLogs.unshift({ id: Date.now(), date, odo, liters, cost, full, location, note });
+      }
+
       state.fuelLogs.sort((a, b) => b.odo - a.odo);
       if (odo > state.currentOdo) state.currentOdo = odo;
 
@@ -760,7 +944,44 @@
 
       saveState();
       renderAll();
-      checkAndTriggerAlerts();
+      if (!editId) checkAndTriggerAlerts();
+    }
+
+    function editFuelLog(id) {
+      const log = state.fuelLogs.find(l => String(l.id) === String(id));
+      if (!log) return;
+      document.getElementById('fuel-edit-id').value = log.id;
+      document.getElementById('fuel-form-title').textContent = '✏️ แก้ไขข้อมูลการเติมน้ำมัน';
+      document.getElementById('fuel-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('fuel-submit-btn').textContent = '✓ บันทึกการแก้ไข';
+      document.getElementById('fuel-date').value = log.date;
+      document.getElementById('fuel-odo').value = log.odo;
+      document.getElementById('fuel-liters').value = log.liters;
+      document.getElementById('fuel-cost').value = log.cost;
+      document.getElementById('fuel-full').checked = Boolean(log.full);
+      document.getElementById('fuel-location').value = log.location || '';
+      document.getElementById('fuel-note').value = log.note || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditFuel() {
+      document.getElementById('fuel-edit-id').value = '';
+      document.getElementById('fuel-form-title').textContent = '⛽ บันทึกการเติมน้ำมัน';
+      document.getElementById('fuel-cancel-edit-btn').classList.add('hidden');
+      document.getElementById('fuel-submit-btn').textContent = '✓ บันทึกข้อมูลการเติมน้ำมัน';
+      document.getElementById('fuel-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('fuel-odo').value = state.currentOdo;
+      document.getElementById('fuel-liters').value = '';
+      document.getElementById('fuel-cost').value = '';
+      document.getElementById('fuel-location').value = '';
+      document.getElementById('fuel-note').value = '';
+    }
+
+    function deleteFuelLog(id) {
+      if (!confirm('ต้องการลบข้อมูลการเติมน้ำมันรายการนี้ใช่ไหม?')) return;
+      state.fuelLogs = state.fuelLogs.filter(l => String(l.id) !== String(id));
+      saveState();
+      renderAll();
     }
 
     function renderFuelHistory() {
@@ -786,12 +1007,17 @@
       }
       el.innerHTML = state.fuelLogs.map(l => `
         <div class="bg-slate-900/60 border border-slate-700/50 rounded-xl p-3">
-          <div class="flex justify-between">
+          <div class="flex justify-between gap-2">
             <span class="font-bold text-white">${Number(l.odo).toLocaleString()} กม.</span>
             <span class="text-emerald-400 font-semibold">${Number(l.cost).toLocaleString()} บ. (${Number(l.liters).toFixed(2)} ลิตร)</span>
           </div>
           <p class="text-[11px] text-slate-400 mt-0.5">${l.date} • ${(l.cost / l.liters).toFixed(2)} บ./ลิตร ${l.full ? '• เต็มถัง' : ''}</p>
           ${l.location ? `<p class="text-[11px] text-sky-400 mt-0.5">📍 ${l.location}</p>` : ''}
+          ${l.note ? `<p class="text-[11px] text-slate-300 mt-0.5">${l.note}</p>` : ''}
+          <div class="flex justify-end gap-3 mt-2 pt-2 border-t border-slate-800 text-[11px]">
+            <button onclick="editFuelLog('${l.id}')" class="text-amber-400 hover:underline font-medium">แก้ไข</button>
+            <button onclick="deleteFuelLog('${l.id}')" class="text-rose-400 hover:underline font-medium">ลบ</button>
+          </div>
         </div>
       `).join('');
     }
@@ -820,20 +1046,12 @@
             <p class="text-[10px] text-slate-400">ทุก ${Number(item.interval).toLocaleString()} กม.</p>
           </div>
           <input type="number" data-warn-id="${item.id}" value="${getItemWarnBuffer(item)}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white text-right">
-          ${item.isCustom ? `<button onclick="deleteCustomItem('${item.id}')" class="text-rose-400 hover:text-rose-300 text-xs px-1" title="ลบรายการ">✕</button>` : ''}
+          <button onclick="deleteDashItem('${item.id}'); openSettingsModal();" class="text-rose-400 hover:text-rose-300 text-xs px-1" title="ลบรายการ">✕</button>
         </div>
       `).join('');
 
       updateBrowserNotifUI();
       document.getElementById('settings-modal').classList.remove('hidden');
-    }
-
-    function deleteCustomItem(id) {
-      if (!confirm('ต้องการลบรายการนี้ใช่ไหม?')) return;
-      state.items = state.items.filter(i => i.id !== id);
-      saveState();
-      openSettingsModal();
-      renderAll();
     }
 
     function saveSettings() {
