@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Subaru Forester (ฆฐ1878) - บันทึกเช็คระยะ & อัตราสิ้นเปลือง</title>
+  <title>Subaru Forester (ฆฐ 1878) - บันทึกเช็คระยะ & อัตราสิ้นเปลือง</title>
+
   <!-- Mobile Full-Screen App Meta Tags -->
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
@@ -14,24 +15,60 @@
   <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
   <link id="favicon-link" rel="icon" type="image/png" href="">
   <link id="pwa-manifest-link" rel="manifest" href="">
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
   <style>
+    :root {
+      --bg: #0f172a;
+      --surface: rgba(30, 41, 59, 0.88);
+      --border: rgba(148, 163, 184, 0.14);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --brand: #2563eb;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
     body {
-      background-color: #0f172a;
-      color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at top right, rgba(37, 99, 235, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.08), transparent 45%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
     }
     .glass-card {
-      background: rgba(30, 41, 59, 0.85);
+      background: var(--surface);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(2, 6, 23, 0.35);
     }
     .nav-active {
       color: #38bdf8;
       border-top: 2px solid #38bdf8;
-      background: rgba(56, 189, 248, 0.08);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    input, select, textarea {
+      color-scheme: dark;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+    button:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 220px;
+      width: 100%;
     }
   </style>
 </head>
@@ -39,9 +76,9 @@
 
   <!-- Header -->
   <header class="sticky top-0 z-30 glass-card border-b border-slate-700/60 px-4 py-3">
-    <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-900/40 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center shadow-lg shadow-blue-900/40 shrink-0">
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
           </svg>
@@ -49,27 +86,27 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-bold text-lg text-white leading-tight">Subaru Forester</h1>
-            <span class="px-2 py-0.5 text-xs font-semibold rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">ฆฐ 1878</span>
+            <span id="header-plate-badge" class="px-2 py-0.5 text-xs font-semibold rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">ฆฐ 1878</span>
           </div>
-          <p class="text-xs text-slate-400">ระบบบันทึกเช็คระยะ & คำนวณอัตราสิ้นเปลือง (Fuelio Ready)</p>
+          <p class="text-xs text-slate-400">ระบบบันทึกเช็คระยะ วิเคราะห์น้ำมัน & คาดการณ์รอบบำรุงรักษา</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="openSimulateModal()" title="จำลองไมล์เพื่อทดสอบการเตือน" class="p-2 rounded-lg bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/30 text-xs font-medium flex items-center gap-1">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="openSimulateModal()" title="จำลองไมล์เพื่อทดสอบการเตือน" class="p-2 rounded-lg bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/30 text-xs font-medium flex items-center gap-1 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </button>
-        <button onclick="openSettingsModal()" title="ตั้งค่าการแจ้งเตือน" class="relative p-2 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30">
+        <button onclick="openSettingsModal()" title="ตั้งค่าการแจ้งเตือน" class="relative p-2 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
-          <span id="alert-badge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
+          <span id="alert-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
         </button>
-        <button onclick="exportCSV()" title="ส่งออก CSV" class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/30 text-xs font-medium">
+        <button onclick="exportCSV()" title="ส่งออก CSV" class="px-2.5 py-2 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/30 text-xs font-semibold transition">
           CSV
         </button>
-        <button onclick="backupJSON()" title="สำรองข้อมูล JSON" class="p-2 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 border border-sky-500/30 text-xs font-medium">
+        <button onclick="backupJSON()" title="สำรองข้อมูล JSON" class="px-2.5 py-2 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 border border-sky-500/30 text-xs font-semibold transition">
           Backup
         </button>
-        <label title="กู้คืนข้อมูล JSON" class="cursor-pointer p-2 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/30 text-xs font-medium">
+        <label title="กู้คืนข้อมูล JSON" class="cursor-pointer px-2.5 py-2 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/30 text-xs font-semibold transition">
           Restore
           <input type="file" accept=".json" class="hidden" onchange="restoreJSON(event)">
         </label>
@@ -79,46 +116,80 @@
 
   <main class="max-w-3xl mx-auto px-4 py-4 space-y-4">
 
-    <!-- TAB 1: DASHBOARD -->
+    <!-- Inline Status Banner (for backup/restore/validation feedback) -->
+    <div id="status-banner" class="hidden rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2 border"></div>
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="space-y-4">
+
+      <!-- Backup Reminder Banner -->
+      <div id="backup-reminder-banner" class="hidden rounded-2xl p-3 border border-amber-500/40 bg-amber-500/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-amber-400 text-lg shrink-0">💾</span>
+          <div class="min-w-0">
+            <p id="backup-reminder-title" class="text-xs font-bold text-amber-300">แนะนำให้สำรองข้อมูล (Backup JSON)</p>
+            <p id="backup-reminder-desc" class="text-[11px] text-amber-200/80">ป้องกันข้อมูลสูญหายหากล้างแคชหรือเปลี่ยนอุปกรณ์</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="backupJSON()" class="px-3 py-1.5 rounded-lg bg-amber-500/30 text-amber-200 text-xs font-semibold hover:bg-amber-500/40 transition">Backup</button>
+          <button onclick="dismissBackupReminder()" class="p-1.5 rounded-lg text-amber-300/70 hover:text-amber-200 text-xs" title="ซ่อนไว้ก่อน">✕</button>
+        </div>
+      </div>
+
       <!-- Current Odometer Card -->
       <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-4">
-        <div>
+        <div class="min-w-0">
           <p class="text-xs text-slate-400 mb-1">เลขไมล์ปัจจุบัน</p>
           <div class="flex items-baseline gap-2">
             <span id="dash-odometer" class="text-3xl font-extrabold text-white tracking-tight">212,376</span>
             <span class="text-sm text-slate-400">กม.</span>
           </div>
-          <p id="dash-rate-info" class="text-[11px] text-slate-400 mt-1">เฉลี่ยวิ่ง ~6,500 กม./เดือน</p>
+          <div class="flex items-center flex-wrap gap-1.5 mt-1">
+            <p id="dash-rate-info" class="text-[11px] text-slate-300">เฉลี่ยวิ่ง ~6,500 กม./เดือน</p>
+            <span id="dash-rate-source" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-400 border border-slate-700">ค่าตั้งต้น</span>
+          </div>
         </div>
-        <button onclick="promptUpdateOdometer()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-900/40 shrink-0">
+        <button onclick="openOdometerModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-sm font-semibold shadow-lg shadow-blue-900/40 shrink-0 transition">
           อัปเดตไมล์
         </button>
       </div>
 
       <!-- Alert Summary Banner -->
       <div id="dash-alert-banner" class="hidden rounded-2xl p-3 border border-rose-500/40 bg-rose-500/10 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-rose-400 text-xl">⚠️</span>
-          <div>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-rose-400 text-xl shrink-0">⚠️</span>
+          <div class="min-w-0">
             <p class="text-sm font-bold text-rose-300" id="dash-alert-title">มีรายการครบกำหนดเช็กระยะ</p>
-            <p class="text-xs text-rose-200/80" id="dash-alert-desc">แตะเพื่อดูรายการทั้งหมด</p>
+            <p class="text-xs text-rose-200/80 truncate" id="dash-alert-desc">แตะเพื่อดูรายการทั้งหมด</p>
           </div>
         </div>
-        <button onclick="openMaintenanceAlertModal(true)" class="px-3 py-1.5 rounded-lg bg-rose-500/30 text-rose-200 text-xs font-semibold hover:bg-rose-500/40 shrink-0">ดูรายการ</button>
+        <button onclick="openMaintenanceAlertModal(true)" class="px-3 py-1.5 rounded-lg bg-rose-500/30 text-rose-200 text-xs font-semibold hover:bg-rose-500/40 shrink-0 transition">ดูรายการ</button>
+      </div>
+
+      <!-- Documents Quick Status Strip -->
+      <div id="dash-docs-strip" class="hidden glass-card rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-xs text-slate-300 uppercase tracking-wider">📄 สถานะเอกสารสำคัญ (พ.ร.บ. / ภาษี / ประกัน)</h2>
+          <button onclick="switchTab('profile')" class="text-[11px] text-sky-400 hover:underline font-medium">จัดการข้อมูลรถ →</button>
+        </div>
+        <div id="dash-docs-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
       </div>
 
       <!-- Maintenance Progress List -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-base text-white">สถานะการบำรุงรักษา & แจ้งเตือน</h2>
-          <button onclick="switchTab('maintenance'); selectNewMaintenanceItem();" class="text-xs font-semibold text-sky-400 hover:text-sky-300">+ เพิ่มรายการใหม่</button>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base text-white">สถานะการบำรุงรักษา & แจ้งเตือน</h2>
+            <p class="text-[11px] text-slate-400">เตือนตามระยะทาง (กม.) หรือระยะเวลา (เดือน) อย่างใดถึงก่อน</p>
+          </div>
+          <button onclick="switchTab('maintenance'); selectNewMaintenanceItem();" class="text-xs font-semibold text-sky-400 hover:text-sky-300 shrink-0">+ เพิ่มรายการใหม่</button>
         </div>
         <div id="maintenance-cards" class="space-y-3"></div>
       </div>
     </section>
 
-    <!-- TAB 2: FUEL LOG -->
+    <!-- ==================== TAB 2: FUEL LOG & CHARTS ==================== -->
     <section id="tab-fuel" class="hidden space-y-4">
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -126,6 +197,8 @@
           <button id="fuel-cancel-edit-btn" onclick="cancelEditFuel()" class="hidden text-xs text-rose-400 hover:underline font-semibold">ยกเลิกการแก้ไข</button>
         </div>
         <input type="hidden" id="fuel-edit-id" value="">
+        <p id="fuel-form-error" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-lg px-3 py-2"></p>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">วันที่เติม</label>
@@ -148,1056 +221,6 @@
         <div class="flex items-center justify-between bg-slate-900/60 border border-slate-700/60 rounded-xl p-3">
           <div>
             <p class="text-sm font-semibold text-white">เติมเต็มถัง (Full Tank)</p>
-            <p class="text-[11px] text-slate-400">เปิดไว้เพื่อคำนวณ กม./ลิตร แบบแม่นยำ</p>
+            <p class="text-[11px] text-slate-400">หากไม่เต็มถัง ระบบจะทบยอดลิตรไปหารเมื่อเติมเต็มถังครั้งถัดไป</p>
           </div>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="fuel-full" checked class="sr-only peer">
-            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
-          </label>
-        </div>
-
-        <!-- Station Location -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs text-slate-400">สถานที่เติมน้ำมัน / ปั๊ม</label>
-            <a id="gmaps-search-link" href="https://www.google.com/maps/search/?api=1&query=ปั๊มน้ำมัน+ใกล้ฉัน" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-400 hover:underline">เปิด Google Maps</a>
-          </div>
-          <div class="flex gap-2">
-            <input type="text" id="fuel-location" placeholder="ชื่อปั๊มหรือวางลิงก์จาก Google Maps" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-            <button type="button" onclick="getCurrentLocation()" class="px-3 py-2 rounded-xl bg-sky-600/30 border border-sky-500/40 text-sky-300 text-xs font-semibold shrink-0 hover:bg-sky-600/40">
-              พิกัดปัจจุบัน
-            </button>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <button type="button" onclick="quickBrand('ปตท. ')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:border-sky-500">+ ปตท.</button>
-            <button type="button" onclick="quickBrand('บางจาก ')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:border-sky-500">+ บางจาก</button>
-            <button type="button" onclick="quickBrand('เชลล์ ')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:border-sky-500">+ เชลล์</button>
-            <button type="button" onclick="quickBrand('คาลเท็กซ์ ')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:border-sky-500">+ คาลเท็กซ์</button>
-            <button type="button" onclick="quickBrand('พีที ')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:border-sky-500">+ พีที</button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
-          <input type="text" id="fuel-note" placeholder="เช่น วิ่งทางไกลต่างจังหวัด, เติมลมยาง 33 PSI" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-
-        <button id="fuel-submit-btn" onclick="addFuelLog()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/30">
-          ✓ บันทึกข้อมูลการเติมน้ำมัน
-        </button>
-      </div>
-
-      <!-- Fuel Stats Summary -->
-      <div class="grid grid-cols-3 gap-2">
-        <div class="glass-card rounded-xl p-3 text-center">
-          <p class="text-[11px] text-slate-400">เฉลี่ย (กม./ลิตร)</p>
-          <p id="stat-avg-kml" class="text-lg font-extrabold text-emerald-400">-</p>
-        </div>
-        <div class="glass-card rounded-xl p-3 text-center">
-          <p class="text-[11px] text-slate-400">ต้นทุน (บาท/กม.)</p>
-          <p id="stat-avg-costkm" class="text-lg font-extrabold text-sky-400">-</p>
-        </div>
-        <div class="glass-card rounded-xl p-3 text-center">
-          <p class="text-[11px] text-slate-400">ยอดสะสม (บาท)</p>
-          <p id="stat-total-cost" class="text-lg font-extrabold text-amber-400">0</p>
-        </div>
-      </div>
-
-      <!-- Fuel History -->
-      <div class="glass-card rounded-2xl p-4 space-y-3">
-        <h3 class="font-bold text-sm text-white">ประวัติการเติมน้ำมัน</h3>
-        <div id="fuel-history-list" class="space-y-2 text-sm"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: MAINTENANCE LOG -->
-    <section id="tab-maintenance" class="hidden space-y-4">
-      <div class="glass-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 id="maint-form-title" class="font-bold text-base text-white flex items-center gap-2">🔧 บันทึกการเช็คระยะ / เปลี่ยนอะไหล่</h2>
-          <button id="maint-cancel-edit-btn" onclick="cancelEditMaintLog()" class="hidden text-xs text-rose-400 hover:underline font-semibold">ยกเลิกการแก้ไข</button>
-        </div>
-        <input type="hidden" id="maint-edit-log-id" value="">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">วันที่เข้ารับบริการ</label>
-            <input type="date" id="maint-date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">เลขไมล์ที่ทำ (กม.)</label>
-            <input type="number" id="maint-odo" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">เลือกรายการมาตรฐาน หรือเพิ่มรายการใหม่</label>
-          <select id="maint-item-select" onchange="onMaintSelectChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"></select>
-        </div>
-
-        <!-- Custom New Maintenance Name -->
-        <div id="maint-custom-name-box" class="hidden">
-          <label class="block text-xs text-sky-300 font-semibold mb-1">ชื่อรายการบำรุงรักษาใหม่ *</label>
-          <input type="text" id="maint-custom-name" placeholder="เช่น ผ้าเบรกหน้า, หัวเทียน, แบตเตอรี่" class="w-full bg-slate-900 border border-sky-500/60 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">รอบเปลี่ยน (กม.)</label>
-            <input type="number" id="maint-interval" placeholder="10000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-          </div>
-          <div>
-            <label class="block text-[11px] text-amber-300 mb-1">เตือนล่วงหน้า (กม.)</label>
-            <input type="number" id="maint-warn-before" placeholder="1000" class="w-full bg-slate-900 border border-amber-500/40 rounded-xl px-3 py-2 text-sm text-white">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">ค่าใช้จ่าย (บาท)</label>
-            <input type="number" id="maint-cost" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">ศูนย์บริการ / อู่ / ยี่ห้ออะไหล่</label>
-          <input type="text" id="maint-shop" placeholder="เช่น ศูนย์ Subaru, ไส้กรอง MLTI" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">หมายเหตุเพิ่มเติม</label>
-          <input type="text" id="maint-note" placeholder="รายละเอียดเพิ่มเติม..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-
-        <button id="maint-submit-btn" onclick="saveMaintenanceLog()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-900/30">
-          💾 บันทึกและอัปเดตตารางเช็คระยะ
-        </button>
-      </div>
-
-      <!-- Maintenance History -->
-      <div class="glass-card rounded-2xl p-4 space-y-3">
-        <h3 class="font-bold text-sm text-white">ประวัติการบำรุงรักษาทั้งหมด</h3>
-        <div id="maint-history-list" class="space-y-2 text-sm"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 left-0 right-0 z-30 glass-card border-t border-slate-700/70" style="padding-bottom: env(safe-area-inset-bottom);">
-    <div class="max-w-3xl mx-auto grid grid-cols-3 text-xs font-semibold">
-      <button id="nav-dashboard" onclick="switchTab('dashboard')" class="py-3 flex flex-col items-center gap-1 nav-active">
-        <span class="text-base">⏱️</span>
-        <span>ภาพรวม</span>
-      </button>
-      <button id="nav-fuel" onclick="switchTab('fuel')" class="py-3 flex flex-col items-center gap-1 text-slate-400">
-        <span class="text-base">⛽</span>
-        <span>เติมน้ำมัน</span>
-      </button>
-      <button id="nav-maintenance" onclick="switchTab('maintenance')" class="py-3 flex flex-col items-center gap-1 text-slate-400">
-        <span class="text-base">🔧</span>
-        <span>เช็คระยะ</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Edit Dashboard Item Modal -->
-  <div id="edit-item-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-2xl p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-white text-base">✏️ แก้ไขรายการบำรุงรักษา</h3>
-        <button onclick="document.getElementById('edit-item-modal').classList.add('hidden')" class="text-slate-400 text-xl">&times;</button>
-      </div>
-      <input type="hidden" id="edit-dash-item-id">
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">ชื่อรายการ</label>
-        <input type="text" id="edit-dash-item-name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-      </div>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">เลขไมล์ล่าสุดที่เปลี่ยน (กม.)</label>
-        <input type="number" id="edit-dash-item-lastodo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">รอบเปลี่ยน (กม.)</label>
-          <input type="number" id="edit-dash-item-interval" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-        <div>
-          <label class="block text-xs text-amber-300 mb-1">เตือนล่วงหน้า (กม.)</label>
-          <input type="number" id="edit-dash-item-warn" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-      </div>
-      <div class="flex gap-2 pt-2">
-        <button onclick="saveDashItemEdit()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">บันทึก</button>
-        <button onclick="document.getElementById('edit-item-modal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">ยกเลิก</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col">
-      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-        <h3 class="font-bold text-base text-white">🎛️ ตั้งค่าระบบแจ้งเตือนอัตโนมัติ</h3>
-        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-xl px-2">&times;</button>
-      </div>
-      <div class="p-4 overflow-y-auto space-y-4">
-        <div>
-          <label class="block text-xs text-slate-300 font-semibold mb-1.5">แจ้งเตือนล่วงหน้าเริ่มต้น (กม. — ค่ากลาง)</label>
-          <div class="flex gap-2 mb-2">
-            <button onclick="document.getElementById('set-global-warn').value=500" class="flex-1 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:border-sky-500">500 กม.</button>
-            <button onclick="document.getElementById('set-global-warn').value=1000" class="flex-1 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-sky-300 hover:border-sky-500">1,000 กม.</button>
-            <button onclick="document.getElementById('set-global-warn').value=1500" class="flex-1 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:border-sky-500">1,500 กม.</button>
-          </div>
-          <input type="number" id="set-global-warn" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-300 font-semibold mb-1">อัตราการวิ่งเฉลี่ยตั้งต้น (กม./เดือน)</label>
-          <input type="number" id="set-monthly-km" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-
-        <!-- Per-item warning buffer settings -->
-        <div class="border-t border-slate-800 pt-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-bold text-amber-300">ตั้งค่าระยะเตือนล่วงหน้าแยกเฉพาะแต่ละรายการ</p>
-            <span class="text-[10px] text-slate-400">หน่วย: กม.</span>
-          </div>
-          <div id="per-item-warn-list" class="space-y-2"></div>
-        </div>
-
-        <div class="border-t border-slate-800 pt-3 space-y-2">
-          <div class="flex items-center justify-between bg-slate-800/60 p-3 rounded-xl">
-            <div>
-              <p class="text-xs font-bold text-white">เด้ง Pop-up เตือนทันทีเมื่อบันทึกไมล์</p>
-              <p class="text-[11px] text-slate-400">แสดงหน้าต่างสรุปทันทีที่ไมล์เข้าเงื่อนไขเตือน</p>
-            </div>
-            <input type="checkbox" id="set-popup-enabled" class="w-5 h-5 accent-sky-500">
-          </div>
-          <div class="flex items-center justify-between bg-slate-800/60 p-3 rounded-xl">
-            <div>
-              <p class="text-xs font-bold text-white">เสียงแจ้งเตือนอัตโนมัติ (Chime Sound)</p>
-              <p class="text-[11px] text-slate-400">ส่งเสียงเตือนเบาๆ เมื่อตรวจพบรายการครบระยะ</p>
-            </div>
-            <input type="checkbox" id="set-sound-enabled" class="w-5 h-5 accent-emerald-500">
-          </div>
-          <div class="flex items-center justify-between bg-slate-800/60 p-3 rounded-xl">
-            <div>
-              <p class="text-xs font-bold text-white">การแจ้งเตือนของเบราว์เซอร์ (Web Notification)</p>
-              <p class="text-[11px] text-slate-400" id="notif-perm-status">ตรวจสอบสิทธิ์...</p>
-            </div>
-            <button onclick="toggleBrowserNotif()" id="notif-perm-btn" class="px-3 py-1.5 rounded-lg bg-sky-600/30 border border-sky-500/40 text-sky-300 text-xs font-semibold">เปิดใช้งาน</button>
-          </div>
-        </div>
-      </div>
-      <div class="p-4 border-t border-slate-800 flex gap-2">
-        <button onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">บันทึกการตั้งค่า</button>
-        <button onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">ปิด</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Maintenance Alert Modal -->
-  <div id="alert-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-rose-500/50 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
-      <div class="bg-rose-500/20 border-b border-rose-500/30 p-4 flex items-center justify-between">
-        <h3 class="font-bold text-rose-300 flex items-center gap-2">⚠️ แจ้งเตือนเช็กระยะ</h3>
-        <button onclick="closeAlertModal()" class="text-rose-200 hover:text-white text-xl">&times;</button>
-      </div>
-      <div id="alert-modal-body" class="p-4 space-y-2 max-h-[60vh] overflow-y-auto"></div>
-      <div class="p-3 border-t border-slate-800 flex gap-2">
-        <button onclick="snoozeAlerts()" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">เตือนอีกครั้งใน +500 กม.</button>
-        <button onclick="closeAlertModal()" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">รับทราบ</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Simulate Odometer Modal -->
-  <div id="sim-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-2xl p-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-white text-base">⏱️ จำลองเลขไมล์เพื่อทดสอบเตือน</h3>
-        <button onclick="document.getElementById('sim-modal').classList.add('hidden')" class="text-slate-400 text-xl">&times;</button>
-      </div>
-      <div>
-        <div class="flex justify-between text-xs text-slate-400 mb-1">
-          <span>เลขไมล์จำลอง:</span>
-          <span id="sim-val-label" class="text-indigo-300 font-bold">212,376 กม.</span>
-        </div>
-        <input type="range" id="sim-slider" min="212000" max="500000" step="500" oninput="document.getElementById('sim-val-label').textContent = Number(this.value).toLocaleString() + ' กม.'" class="w-full accent-indigo-500">
-      </div>
-      <button onclick="runSimulation()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">ทดสอบตรวจสอบการแจ้งเตือน</button>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'subaru_forester_tracker_v2';
-
-    const DEFAULT_ITEMS = [
-      { id: 'oil', name: 'น้ำมันเครื่อง + ไส้กรอง', lastOdo: 212376, interval: 10000, warnBefore: 1000 },
-      { id: 'tire_rotate', name: 'สลับยาง / ถ่วงล้อ', lastOdo: 212100, interval: 10000, warnBefore: 1000 },
-      { id: 'techron', name: 'น้ำยาล้างหัวฉีด Techron', lastOdo: 170365, interval: 10000, warnBefore: 1000 },
-      { id: 'cabin_filter', name: 'ไส้กรองแอร์ (MLTI)', lastOdo: 182444, interval: 20000, warnBefore: 1500 },
-      { id: 'diff_oil', name: 'น้ำมันเฟืองท้าย (หน้า-หลัง)', lastOdo: 212376, interval: 20000, warnBefore: 1500 },
-      { id: 'cvt_brake', name: 'น้ำมันเกียร์ CVT & น้ำมันเบรก', lastOdo: 212376, interval: 40000, warnBefore: 2000 },
-      { id: 'tires_new', name: 'เปลี่ยนยางชุดใหม่', lastOdo: 212100, interval: 50000, warnBefore: 3000 },
-      { id: 'coolant', name: 'น้ำยาหล่อเย็น', lastOdo: 212376, interval: 250000, warnBefore: 3000 }
-    ];
-
-    let state = {
-      currentOdo: 212376,
-      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
-      fuelLogs: [],
-      maintLogs: [],
-      settings: {
-        globalWarnBefore: 1000,
-        monthlyKm: 6500,
-        popupEnabled: true,
-        soundEnabled: true,
-        browserNotif: false,
-        snoozeUntilOdo: 0
-      }
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('subaru_forester_tracker_v1');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = Object.assign({}, state, parsed);
-          state.settings = Object.assign({
-            globalWarnBefore: 1000,
-            monthlyKm: 6500,
-            popupEnabled: true,
-            soundEnabled: true,
-            browserNotif: false,
-            snoozeUntilOdo: 0
-          }, parsed.settings || {});
-        }
-      } catch (e) {}
-      if (!state.items || !state.items.length) state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-
-      // Ensure coolant interval is updated to 250,000 km if still at old 100,000 km default
-      const coolantItem = state.items.find(i => i.id === 'coolant');
-      if (coolantItem && Number(coolantItem.interval) === 100000) {
-        coolantItem.interval = 250000;
-        saveState();
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function generateAppIcons() {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512; canvas.height = 512;
-        const ctx = canvas.getContext('2d');
-        const grad = ctx.createLinearGradient(0, 0, 512, 512);
-        grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#1d4ed8');
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.roundRect(76, 175, 360, 145, 38); ctx.fill();
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath(); ctx.roundRect(128, 128, 256, 95, 32); ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(150, 320, 44, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(362, 320, 44, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('ฆฐ 1878', 256, 430);
-        const iconUrl = canvas.toDataURL('image/png');
-        document.getElementById('apple-touch-icon-link').href = iconUrl;
-        document.getElementById('favicon-link').href = iconUrl;
-        const manifest = {
-          name: 'Subaru Forester ฆฐ1878',
-          short_name: 'Forester ฆฐ1878',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#0f172a',
-          theme_color: '#0f172a',
-          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-        document.getElementById('pwa-manifest-link').href = URL.createObjectURL(blob);
-      } catch (e) {}
-    }
-
-    function playChime() {
-      if (!state.settings.soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.35);
-      } catch (e) {}
-    }
-
-    function getItemWarnBuffer(item) {
-      return (item.warnBefore !== undefined && item.warnBefore !== null && !isNaN(item.warnBefore))
-        ? Number(item.warnBefore)
-        : Number(state.settings.globalWarnBefore || 1000);
-    }
-
-    function getItemStatus(item, odoOverride) {
-      const odo = odoOverride !== undefined ? odoOverride : state.currentOdo;
-      const nextDue = Number(item.lastOdo) + Number(item.interval);
-      const remaining = nextDue - odo;
-      const warn = getItemWarnBuffer(item);
-      let status = 'ok';
-      if (remaining <= 0) status = 'overdue';
-      else if (remaining <= warn) status = 'warning';
-      const pct = Math.min(100, Math.max(0, ((odo - item.lastOdo) / item.interval) * 100));
-      return { nextDue, remaining, warn, status, pct };
-    }
-
-    function switchTab(tab) {
-      ['dashboard', 'fuel', 'maintenance'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('nav-' + t);
-        if (t === tab) {
-          btn.classList.add('nav-active');
-          btn.classList.remove('text-slate-400');
-        } else {
-          btn.classList.remove('nav-active');
-          btn.classList.add('text-slate-400');
-        }
-      });
-    }
-
-    function renderAll() {
-      document.getElementById('dash-odometer').textContent = Number(state.currentOdo).toLocaleString();
-      document.getElementById('dash-rate-info').textContent = `เฉลี่ยวิ่ง ~${Number(state.settings.monthlyKm).toLocaleString()} กม./เดือน`;
-      if (!document.getElementById('fuel-edit-id').value) {
-        document.getElementById('fuel-odo').value = state.currentOdo;
-      }
-      if (!document.getElementById('maint-edit-log-id').value) {
-        document.getElementById('maint-odo').value = state.currentOdo;
-      }
-
-      // Render Maintenance Cards
-      const container = document.getElementById('maintenance-cards');
-      container.innerHTML = '';
-      const alertItems = [];
-
-      state.items.forEach(item => {
-        const st = getItemStatus(item);
-        if (st.status !== 'ok') alertItems.push({ item, st });
-
-        let barColor = 'bg-emerald-500';
-        let badgeHtml = `<span class="text-[11px] font-semibold text-emerald-400">เหลือ ${st.remaining.toLocaleString()} กม.</span>`;
-        if (st.status === 'warning') {
-          barColor = 'bg-amber-500';
-          badgeHtml = `<span class="text-[11px] font-semibold text-amber-400">⚠️ ใกล้ถึง (อีก ${st.remaining.toLocaleString()} กม.)</span>`;
-        } else if (st.status === 'overdue') {
-          barColor = 'bg-rose-500';
-          badgeHtml = `<span class="text-[11px] font-semibold text-rose-400">🔴 เลยรอบ ${Math.abs(st.remaining).toLocaleString()} กม.</span>`;
-        }
-
-        const card = document.createElement('div');
-        card.className = 'bg-slate-900/70 border border-slate-700/60 rounded-xl p-3 space-y-2';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="font-bold text-sm text-white">${item.name}</p>
-              <p class="text-[11px] text-slate-400">ล่าสุด ${Number(item.lastOdo).toLocaleString()} กม. • ทุก ${Number(item.interval).toLocaleString()} กม. • เตือนล่วงหน้า ${st.warn.toLocaleString()} กม.</p>
-            </div>
-            ${badgeHtml}
-          </div>
-          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-            <div class="${barColor} h-full rounded-full transition-all" style="width:${st.pct}%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[11px] flex-wrap gap-2">
-            <span class="text-slate-400">ครบกำหนด: <strong class="text-slate-200">${st.nextDue.toLocaleString()} กม.</strong></span>
-            <div class="flex items-center gap-3">
-              <button onclick="openEditDashItemModal('${item.id}')" class="text-amber-400 hover:underline font-medium">แก้ไข</button>
-              <button onclick="deleteDashItem('${item.id}')" class="text-rose-400 hover:underline font-medium">ลบ</button>
-              <button onclick="quickResetItem('${item.id}')" class="text-sky-400 hover:underline font-medium">✓ ทำรายการแล้ว</button>
-            </div>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-
-      // Badge & Banner
-      const badge = document.getElementById('alert-badge');
-      const banner = document.getElementById('dash-alert-banner');
-      if (alertItems.length > 0) {
-        badge.textContent = alertItems.length;
-        badge.classList.remove('hidden');
-        banner.classList.remove('hidden');
-        document.getElementById('dash-alert-title').textContent = `มี ${alertItems.length} รายการครบกำหนด/ใกล้ถึงรอบ`;
-        document.getElementById('dash-alert-desc').textContent = alertItems.map(a => a.item.name).slice(0, 2).join(', ') + (alertItems.length > 2 ? '...' : '');
-      } else {
-        badge.classList.add('hidden');
-        banner.classList.add('hidden');
-      }
-
-      renderMaintSelect();
-      renderFuelHistory();
-      renderMaintHistory();
-    }
-
-    // Dashboard item edit / delete
-    function openEditDashItemModal(id) {
-      const item = state.items.find(i => i.id === id);
-      if (!item) return;
-      document.getElementById('edit-dash-item-id').value = item.id;
-      document.getElementById('edit-dash-item-name').value = item.name;
-      document.getElementById('edit-dash-item-lastodo').value = item.lastOdo;
-      document.getElementById('edit-dash-item-interval').value = item.interval;
-      document.getElementById('edit-dash-item-warn').value = getItemWarnBuffer(item);
-      document.getElementById('edit-item-modal').classList.remove('hidden');
-    }
-
-    function saveDashItemEdit() {
-      const id = document.getElementById('edit-dash-item-id').value;
-      const item = state.items.find(i => i.id === id);
-      if (!item) return;
-      const newName = document.getElementById('edit-dash-item-name').value.trim();
-      if (!newName) {
-        alert('กรุณากรอกชื่อรายการ');
-        return;
-      }
-      item.name = newName;
-      item.lastOdo = Number(document.getElementById('edit-dash-item-lastodo').value) || 0;
-      item.interval = Number(document.getElementById('edit-dash-item-interval').value) || 10000;
-      item.warnBefore = Number(document.getElementById('edit-dash-item-warn').value) || 1000;
-      saveState();
-      renderAll();
-      document.getElementById('edit-item-modal').classList.add('hidden');
-    }
-
-    function deleteDashItem(id) {
-      const item = state.items.find(i => i.id === id);
-      if (!item) return;
-      if (!confirm(`ต้องการลบรายการ "${item.name}" ออกจากหน้าภาพรวมใช่ไหม?`)) return;
-      state.items = state.items.filter(i => i.id !== id);
-      saveState();
-      renderAll();
-    }
-
-    function renderMaintSelect() {
-      const sel = document.getElementById('maint-item-select');
-      const currentVal = sel.value;
-      sel.innerHTML = '';
-      state.items.forEach(item => {
-        const opt = document.createElement('option');
-        opt.value = item.id;
-        opt.textContent = `${item.name} (ทุก ${Number(item.interval).toLocaleString()} กม.)`;
-        sel.appendChild(opt);
-      });
-      const newOpt = document.createElement('option');
-      newOpt.value = '__new__';
-      newOpt.textContent = '+ เพิ่มรายการบำรุงรักษาใหม่เอง...';
-      sel.appendChild(newOpt);
-      if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
-        sel.value = currentVal;
-      }
-      onMaintSelectChange();
-    }
-
-    function selectNewMaintenanceItem() {
-      document.getElementById('maint-item-select').value = '__new__';
-      onMaintSelectChange();
-      setTimeout(() => document.getElementById('maint-custom-name').focus(), 100);
-    }
-
-    function onMaintSelectChange() {
-      const val = document.getElementById('maint-item-select').value;
-      const customBox = document.getElementById('maint-custom-name-box');
-      if (val === '__new__') {
-        customBox.classList.remove('hidden');
-        document.getElementById('maint-interval').value = 10000;
-        document.getElementById('maint-warn-before').value = state.settings.globalWarnBefore || 1000;
-      } else {
-        customBox.classList.add('hidden');
-        const item = state.items.find(i => i.id === val);
-        if (item) {
-          document.getElementById('maint-interval').value = item.interval;
-          document.getElementById('maint-warn-before').value = getItemWarnBuffer(item);
-        }
-      }
-    }
-
-    function saveMaintenanceLog() {
-      const editLogId = document.getElementById('maint-edit-log-id').value;
-      const date = document.getElementById('maint-date').value || new Date().toISOString().split('T')[0];
-      const odo = Number(document.getElementById('maint-odo').value) || state.currentOdo;
-      const selVal = document.getElementById('maint-item-select').value;
-      const interval = Number(document.getElementById('maint-interval').value) || 10000;
-      const warnInput = document.getElementById('maint-warn-before').value;
-      const warnBefore = warnInput !== '' ? Number(warnInput) : Number(state.settings.globalWarnBefore || 1000);
-      const cost = Number(document.getElementById('maint-cost').value) || 0;
-      const shop = document.getElementById('maint-shop').value.trim();
-      const note = document.getElementById('maint-note').value.trim();
-
-      let itemName = '';
-      if (selVal === '__new__') {
-        const customName = document.getElementById('maint-custom-name').value.trim();
-        if (!customName) {
-          alert('กรุณากรอกชื่อรายการบำรุงรักษาใหม่');
-          document.getElementById('maint-custom-name').focus();
-          return;
-        }
-        if (!editLogId) {
-          const newId = 'custom_' + Date.now();
-          state.items.push({ id: newId, name: customName, lastOdo: odo, interval, warnBefore, isCustom: true });
-        }
-        itemName = customName;
-        document.getElementById('maint-custom-name').value = '';
-      } else {
-        const item = state.items.find(i => i.id === selVal);
-        if (item) {
-          if (!editLogId || odo >= item.lastOdo) {
-            item.lastOdo = odo;
-          }
-          item.interval = interval;
-          item.warnBefore = warnBefore;
-          itemName = item.name;
-        }
-      }
-
-      if (editLogId) {
-        const log = state.maintLogs.find(l => String(l.id) === String(editLogId));
-        if (log) {
-          log.date = date;
-          log.odo = odo;
-          log.itemName = itemName;
-          log.interval = interval;
-          log.warnBefore = warnBefore;
-          log.cost = cost;
-          log.shop = shop;
-          log.note = note;
-        }
-        cancelEditMaintLog();
-      } else {
-        if (odo > state.currentOdo) state.currentOdo = odo;
-        state.maintLogs.unshift({ id: Date.now(), date, odo, itemName, interval, warnBefore, cost, shop, note });
-      }
-
-      saveState();
-      renderAll();
-      alert(editLogId ? `แก้ไขประวัติ "${itemName}" เรียบร้อยแล้ว` : `บันทึก "${itemName}" ที่เลขไมล์ ${odo.toLocaleString()} กม. เรียบร้อยแล้ว`);
-    }
-
-    function editMaintLog(id) {
-      const log = state.maintLogs.find(l => String(l.id) === String(id));
-      if (!log) return;
-      document.getElementById('maint-edit-log-id').value = log.id;
-      document.getElementById('maint-form-title').textContent = '✏️ แก้ไขประวัติการเช็คระยะ';
-      document.getElementById('maint-cancel-edit-btn').classList.remove('hidden');
-      document.getElementById('maint-submit-btn').textContent = '✓ บันทึกการแก้ไข';
-      document.getElementById('maint-date').value = log.date;
-      document.getElementById('maint-odo').value = log.odo;
-
-      const matchedItem = state.items.find(i => i.name === log.itemName);
-      if (matchedItem) {
-        document.getElementById('maint-item-select').value = matchedItem.id;
-        onMaintSelectChange();
-      } else {
-        document.getElementById('maint-item-select').value = '__new__';
-        onMaintSelectChange();
-        document.getElementById('maint-custom-name').value = log.itemName;
-      }
-
-      document.getElementById('maint-interval').value = log.interval;
-      document.getElementById('maint-warn-before').value = log.warnBefore !== undefined ? log.warnBefore : state.settings.globalWarnBefore;
-      document.getElementById('maint-cost').value = log.cost || 0;
-      document.getElementById('maint-shop').value = log.shop || '';
-      document.getElementById('maint-note').value = log.note || '';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function cancelEditMaintLog() {
-      document.getElementById('maint-edit-log-id').value = '';
-      document.getElementById('maint-form-title').textContent = '🔧 บันทึกการเช็คระยะ / เปลี่ยนอะไหล่';
-      document.getElementById('maint-cancel-edit-btn').classList.add('hidden');
-      document.getElementById('maint-submit-btn').textContent = '💾 บันทึกและอัปเดตตารางเช็คระยะ';
-      document.getElementById('maint-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('maint-odo').value = state.currentOdo;
-      document.getElementById('maint-cost').value = 0;
-      document.getElementById('maint-shop').value = '';
-      document.getElementById('maint-note').value = '';
-      document.getElementById('maint-custom-name').value = '';
-    }
-
-    function deleteMaintLog(id) {
-      if (!confirm('ต้องการลบประวัติการบำรุงรักษารายการนี้ใช่ไหม?')) return;
-      state.maintLogs = state.maintLogs.filter(l => String(l.id) !== String(id));
-      saveState();
-      renderAll();
-    }
-
-    function quickResetItem(id) {
-      const item = state.items.find(i => i.id === id);
-      if (!item) return;
-      const odo = prompt(`บันทึกการทำ "${item.name}" ที่เลขไมล์ (กม.):`, state.currentOdo);
-      if (odo === null || isNaN(Number(odo))) return;
-      const numOdo = Number(odo);
-      item.lastOdo = numOdo;
-      if (numOdo > state.currentOdo) state.currentOdo = numOdo;
-      state.maintLogs.unshift({
-        id: Date.now(),
-        date: new Date().toISOString().split('T')[0],
-        odo: numOdo,
-        itemName: item.name,
-        interval: item.interval,
-        warnBefore: getItemWarnBuffer(item),
-        cost: 0,
-        shop: '',
-        note: 'กดอัปเดตจากหน้าภาพรวม'
-      });
-      saveState();
-      renderAll();
-    }
-
-    function renderMaintHistory() {
-      const el = document.getElementById('maint-history-list');
-      if (!state.maintLogs.length) {
-        el.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">ยังไม่มีประวัติการบันทึกเพิ่มเติม</p>';
-        return;
-      }
-      el.innerHTML = state.maintLogs.map(log => `
-        <div class="bg-slate-900/60 border border-slate-700/50 rounded-xl p-3">
-          <div class="flex justify-between items-start gap-2">
-            <p class="font-bold text-white text-sm">${log.itemName}</p>
-            <span class="text-xs text-sky-400 font-semibold shrink-0">${Number(log.odo).toLocaleString()} กม.</span>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">${log.date} • รอบ ${Number(log.interval).toLocaleString()} กม. ${log.cost ? '• ' + Number(log.cost).toLocaleString() + ' บ.' : ''} ${log.shop ? '• ' + log.shop : ''}</p>
-          ${log.note ? `<p class="text-[11px] text-slate-300 mt-1">${log.note}</p>` : ''}
-          <div class="flex justify-end gap-3 mt-2 pt-2 border-t border-slate-800 text-[11px]">
-            <button onclick="editMaintLog('${log.id}')" class="text-amber-400 hover:underline font-medium">แก้ไข</button>
-            <button onclick="deleteMaintLog('${log.id}')" class="text-rose-400 hover:underline font-medium">ลบ</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function quickBrand(name) {
-      const input = document.getElementById('fuel-location');
-      input.value = name;
-      input.focus();
-    }
-
-    function getCurrentLocation() {
-      if (!navigator.geolocation) {
-        alert('เบราว์เซอร์นี้ไม่รองรับการดึงพิกัด GPS');
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(async pos => {
-        const lat = pos.coords.latitude.toFixed(6);
-        const lng = pos.coords.longitude.toFixed(6);
-        document.getElementById('gmaps-search-link').href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-        try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-          const data = await res.json();
-          document.getElementById('fuel-location').value = data.name || data.display_name || `${lat},${lng}`;
-        } catch (e) {
-          document.getElementById('fuel-location').value = `${lat},${lng}`;
-        }
-      }, () => {
-        alert('กรุณากดอนุญาต (Allow) การเข้าถึงตำแหน่งในเบราว์เซอร์เพื่อดึงพิกัด');
-      });
-    }
-
-    function addFuelLog() {
-      const editId = document.getElementById('fuel-edit-id').value;
-      const date = document.getElementById('fuel-date').value || new Date().toISOString().split('T')[0];
-      const odo = Number(document.getElementById('fuel-odo').value);
-      const liters = Number(document.getElementById('fuel-liters').value);
-      const cost = Number(document.getElementById('fuel-cost').value);
-      const full = document.getElementById('fuel-full').checked;
-      const location = document.getElementById('fuel-location').value.trim();
-      const note = document.getElementById('fuel-note').value.trim();
-
-      if (!odo || !liters || !cost) {
-        alert('กรุณากรอกเลขไมล์, จำนวนลิตร และราคารวมให้ครบ');
-        return;
-      }
-
-      if (editId) {
-        const log = state.fuelLogs.find(l => String(l.id) === String(editId));
-        if (log) {
-          log.date = date;
-          log.odo = odo;
-          log.liters = liters;
-          log.cost = cost;
-          log.full = full;
-          log.location = location;
-          log.note = note;
-        }
-        cancelEditFuel();
-      } else {
-        state.fuelLogs.unshift({ id: Date.now(), date, odo, liters, cost, full, location, note });
-      }
-
-      state.fuelLogs.sort((a, b) => b.odo - a.odo);
-      if (odo > state.currentOdo) state.currentOdo = odo;
-
-      document.getElementById('fuel-liters').value = '';
-      document.getElementById('fuel-cost').value = '';
-      document.getElementById('fuel-location').value = '';
-      document.getElementById('fuel-note').value = '';
-
-      saveState();
-      renderAll();
-      if (!editId) checkAndTriggerAlerts();
-    }
-
-    function editFuelLog(id) {
-      const log = state.fuelLogs.find(l => String(l.id) === String(id));
-      if (!log) return;
-      document.getElementById('fuel-edit-id').value = log.id;
-      document.getElementById('fuel-form-title').textContent = '✏️ แก้ไขข้อมูลการเติมน้ำมัน';
-      document.getElementById('fuel-cancel-edit-btn').classList.remove('hidden');
-      document.getElementById('fuel-submit-btn').textContent = '✓ บันทึกการแก้ไข';
-      document.getElementById('fuel-date').value = log.date;
-      document.getElementById('fuel-odo').value = log.odo;
-      document.getElementById('fuel-liters').value = log.liters;
-      document.getElementById('fuel-cost').value = log.cost;
-      document.getElementById('fuel-full').checked = Boolean(log.full);
-      document.getElementById('fuel-location').value = log.location || '';
-      document.getElementById('fuel-note').value = log.note || '';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function cancelEditFuel() {
-      document.getElementById('fuel-edit-id').value = '';
-      document.getElementById('fuel-form-title').textContent = '⛽ บันทึกการเติมน้ำมัน';
-      document.getElementById('fuel-cancel-edit-btn').classList.add('hidden');
-      document.getElementById('fuel-submit-btn').textContent = '✓ บันทึกข้อมูลการเติมน้ำมัน';
-      document.getElementById('fuel-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('fuel-odo').value = state.currentOdo;
-      document.getElementById('fuel-liters').value = '';
-      document.getElementById('fuel-cost').value = '';
-      document.getElementById('fuel-location').value = '';
-      document.getElementById('fuel-note').value = '';
-    }
-
-    function deleteFuelLog(id) {
-      if (!confirm('ต้องการลบข้อมูลการเติมน้ำมันรายการนี้ใช่ไหม?')) return;
-      state.fuelLogs = state.fuelLogs.filter(l => String(l.id) !== String(id));
-      saveState();
-      renderAll();
-    }
-
-    function renderFuelHistory() {
-      const el = document.getElementById('fuel-history-list');
-      let totalCost = 0;
-      let totalDist = 0;
-      let totalLiters = 0;
-
-      if (state.fuelLogs.length >= 2) {
-        const sorted = [...state.fuelLogs].sort((a, b) => a.odo - b.odo);
-        totalDist = sorted[sorted.length - 1].odo - sorted[0].odo;
-        for (let i = 1; i < sorted.length; i++) totalLiters += Number(sorted[i].liters);
-      }
-      state.fuelLogs.forEach(l => totalCost += Number(l.cost));
-
-      document.getElementById('stat-total-cost').textContent = Math.round(totalCost).toLocaleString();
-      document.getElementById('stat-avg-kml').textContent = totalLiters > 0 ? (totalDist / totalLiters).toFixed(2) : '-';
-      document.getElementById('stat-avg-costkm').textContent = totalDist > 0 ? (totalCost / totalDist).toFixed(2) : '-';
-
-      if (!state.fuelLogs.length) {
-        el.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">ยังไม่มีประวัติการเติมน้ำมัน</p>';
-        return;
-      }
-      el.innerHTML = state.fuelLogs.map(l => `
-        <div class="bg-slate-900/60 border border-slate-700/50 rounded-xl p-3">
-          <div class="flex justify-between gap-2">
-            <span class="font-bold text-white">${Number(l.odo).toLocaleString()} กม.</span>
-            <span class="text-emerald-400 font-semibold">${Number(l.cost).toLocaleString()} บ. (${Number(l.liters).toFixed(2)} ลิตร)</span>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">${l.date} • ${(l.cost / l.liters).toFixed(2)} บ./ลิตร ${l.full ? '• เต็มถัง' : ''}</p>
-          ${l.location ? `<p class="text-[11px] text-sky-400 mt-0.5">📍 ${l.location}</p>` : ''}
-          ${l.note ? `<p class="text-[11px] text-slate-300 mt-0.5">${l.note}</p>` : ''}
-          <div class="flex justify-end gap-3 mt-2 pt-2 border-t border-slate-800 text-[11px]">
-            <button onclick="editFuelLog('${l.id}')" class="text-amber-400 hover:underline font-medium">แก้ไข</button>
-            <button onclick="deleteFuelLog('${l.id}')" class="text-rose-400 hover:underline font-medium">ลบ</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function promptUpdateOdometer() {
-      const val = prompt('อัปเดตเลขไมล์หน้าปัดปัจจุบัน (กม.):', state.currentOdo);
-      if (val !== null && !isNaN(Number(val)) && Number(val) > 0) {
-        state.currentOdo = Number(val);
-        saveState();
-        renderAll();
-        checkAndTriggerAlerts();
-      }
-    }
-
-    function openSettingsModal() {
-      document.getElementById('set-global-warn').value = state.settings.globalWarnBefore;
-      document.getElementById('set-monthly-km').value = state.settings.monthlyKm;
-      document.getElementById('set-popup-enabled').checked = state.settings.popupEnabled;
-      document.getElementById('set-sound-enabled').checked = state.settings.soundEnabled;
-
-      const listEl = document.getElementById('per-item-warn-list');
-      listEl.innerHTML = state.items.map(item => `
-        <div class="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-          <div class="min-w-0 flex-1">
-            <p class="text-xs text-white font-medium truncate">${item.name}</p>
-            <p class="text-[10px] text-slate-400">ทุก ${Number(item.interval).toLocaleString()} กม.</p>
-          </div>
-          <input type="number" data-warn-id="${item.id}" value="${getItemWarnBuffer(item)}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white text-right">
-          <button onclick="deleteDashItem('${item.id}'); openSettingsModal();" class="text-rose-400 hover:text-rose-300 text-xs px-1" title="ลบรายการ">✕</button>
-        </div>
-      `).join('');
-
-      updateBrowserNotifUI();
-      document.getElementById('settings-modal').classList.remove('hidden');
-    }
-
-    function saveSettings() {
-      state.settings.globalWarnBefore = Number(document.getElementById('set-global-warn').value) || 1000;
-      state.settings.monthlyKm = Number(document.getElementById('set-monthly-km').value) || 6500;
-      state.settings.popupEnabled = document.getElementById('set-popup-enabled').checked;
-      state.settings.soundEnabled = document.getElementById('set-sound-enabled').checked;
-
-      document.querySelectorAll('[data-warn-id]').forEach(inp => {
-        const id = inp.getAttribute('data-warn-id');
-        const item = state.items.find(i => i.id === id);
-        if (item && inp.value !== '') item.warnBefore = Number(inp.value);
-      });
-
-      saveState();
-      renderAll();
-      closeSettingsModal();
-    }
-
-    function closeSettingsModal() {
-      document.getElementById('settings-modal').classList.add('hidden');
-    }
-
-    function updateBrowserNotifUI() {
-      const statusEl = document.getElementById('notif-perm-status');
-      const btnEl = document.getElementById('notif-perm-btn');
-      if (!('Notification' in window)) {
-        statusEl.textContent = 'เบราว์เซอร์ไม่รองรับ';
-        btnEl.classList.add('hidden');
-        return;
-      }
-      if (Notification.permission === 'granted' && state.settings.browserNotif) {
-        statusEl.textContent = 'เปิดใช้งานแล้ว';
-        btnEl.textContent = 'เปิดอยู่ (ปิด)';
-      } else {
-        statusEl.textContent = 'ยังไม่ได้เปิดแจ้งเตือน';
-        btnEl.textContent = 'เปิดใช้งาน';
-      }
-    }
-
-    function toggleBrowserNotif() {
-      if (!('Notification' in window)) return;
-      if (Notification.permission === 'granted' && state.settings.browserNotif) {
-        state.settings.browserNotif = false;
-        saveState(); updateBrowserNotifUI();
-      } else {
-        Notification.requestPermission().then(perm => {
-          state.settings.browserNotif = (perm === 'granted');
-          saveState(); updateBrowserNotifUI();
-        });
-      }
-    }
-
-    function checkAndTriggerAlerts(odoOverride, force) {
-      const odo = odoOverride !== undefined ? odoOverride : state.currentOdo;
-      if (!force && state.settings.snoozeUntilOdo > odo) return;
-      const alertItems = state.items.map(item => ({ item, st: getItemStatus(item, odo) })).filter(x => x.st.status !== 'ok');
-      if (!alertItems.length) return;
-      if (force || state.settings.popupEnabled) {
-        playChime();
-        openMaintenanceAlertModal(force, odoOverride);
-      }
-    }
-
-    function openMaintenanceAlertModal(force, odoOverride) {
-      const odo = odoOverride !== undefined ? odoOverride : state.currentOdo;
-      const alertItems = state.items.map(item => ({ item, st: getItemStatus(item, odo) })).filter(x => x.st.status !== 'ok');
-      const body = document.getElementById('alert-modal-body');
-      body.innerHTML = alertItems.map(({ item, st }) => `
-        <div class="p-3 rounded-xl border ${st.status === 'overdue' ? 'bg-rose-500/10 border-rose-500/40' : 'bg-amber-500/10 border-amber-500/40'}">
-          <p class="font-bold text-sm text-white">${item.name}</p>
-          <p class="text-xs ${st.status === 'overdue' ? 'text-rose-300' : 'text-amber-300'}">
-            ${st.status === 'overdue' ? `เลยกำหนด ${Math.abs(st.remaining).toLocaleString()} กม.` : `อีก ${st.remaining.toLocaleString()} กม. ครบกำหนด`} (รอบ ${st.nextDue.toLocaleString()} กม.)
-          </p>
-        </div>
-      `).join('');
-      document.getElementById('alert-modal').classList.remove('hidden');
-    }
-
-    function closeAlertModal() {
-      document.getElementById('alert-modal').classList.add('hidden');
-    }
-
-    function snoozeAlerts() {
-      state.settings.snoozeUntilOdo = Number(state.currentOdo) + 500;
-      saveState();
-      closeAlertModal();
-    }
-
-    function openSimulateModal() {
-      const slider = document.getElementById('sim-slider');
-      slider.value = state.currentOdo;
-      document.getElementById('sim-val-label').textContent = Number(state.currentOdo).toLocaleString() + ' กม.';
-      document.getElementById('sim-modal').classList.remove('hidden');
-    }
-
-    function runSimulation() {
-      const simOdo = Number(document.getElementById('sim-slider').value);
-      document.getElementById('sim-modal').classList.add('hidden');
-      checkAndTriggerAlerts(simOdo, true);
-    }
-
-    function exportCSV() {
-      let csv = 'Date,Odometer,Liters,Cost,FullTank,Location,Note\n';
-      state.fuelLogs.forEach(l => {
-        csv += `${l.date},${l.odo},${l.liters},${l.cost},${l.full},"${(l.location || '').replace(/"/g, '""')}","${(l.note || '').replace(/"/g, '""')}"\n`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'subaru_forester_fuel_log.csv';
-      a.click();
-    }
-
-    function backupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `subaru_forester_backup_${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-    }
-
-    function restoreJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          state = JSON.parse(e.target.result);
-          saveState();
-          renderAll();
-          alert('กู้คืนข้อมูลสำเร็จ!');
-        } catch (err) {
-          alert('ไฟล์สำรองไม่ถูกต้อง');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // Init
-    loadState();
-    generateAppIcons();
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('fuel-date').value = today;
-    document.getElementById('maint-date').value = today;
-    renderAll();
-  </script>
-</body>
-</html>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-2">
